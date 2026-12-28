@@ -26,6 +26,7 @@ spec-tool: archive / merge-spec      →  review
 
 - **Layout check** is not one of the three stages: a one-shot classification of the target project directory before a new spec file is created, so the file lands in the right place (sub-project vs monorepo root).
 - **Grill** checks the spec before implementation. **Test** verifies readiness after the whole agreed acceptance scope is implemented. **Review** checks that deliverable before closeout.
+- Identify the agreed outcome for this phase and the evidence that would establish it. A new finding changes what remains to deliver only if it blocks that outcome, violates a required guarantee or leads to an authorized scope change.
 - Within an active spec workflow, start the relevant stage without an upfront confirmation. In a multi-phase project, the acceptance scope is the current coherent business delivery phase, not a page, module, WI, commit, worker checkpoint, or handoff. Partial progress updates the completed/remaining record but does not trigger test or review. A scope-complete "done implementing" can chain test → review using current evidence.
 - Do not mark test readiness passed on failing, skipped, or unavailable checks; explicit waivers remain visible. Honor stop/skip instructions under "Skips, stops, and waivers". These are agent workflow instructions; nothing enforces them at runtime.
 - **Communication style.** Stage names, flags and slugs are internal bookkeeping. Do not announce, narrate or give position updates about them ("starting the grill stage", "test gate passed", "now at stage 2"); the user is unlikely to know what they mean. Report in plain terms what was checked, what was found, what blocks progress and what is needed next. The user sees the work itself: questions asked, tests run, review findings.
@@ -243,7 +244,7 @@ Goal: review the deliverable against its spec and track findings to resolution b
 
 ### After review
 
-- Record findings, dispositions, reviewed inputs, and next action. Fixes invalidate affected test/review evidence; recheck that impact before setting `reviewed:<slug>`. Do not mark readiness complete with unresolved blocking findings or unmet independence requirements unless explicitly waived by an authorized decision-maker.
+- Record findings, dispositions, reviewed inputs and next action. Recheck the conclusions a fix could invalidate, tracing shared contracts, permissions, money and data effects across callers. Retain valid evidence. Once required checks and review support the agreed outcome, set `reviewed:<slug>` without restarting review for unrelated suggestions. Unresolved blockers and unmet independence requirements still prevent readiness unless explicitly waived by an authorized decision-maker.
 - Note the spec tool's archive step (`openspec archive <name>` for openspec, archive move for superpowers, manual mv for generic): surface it to the user in user mode, log it as the next step in agent autonomous mode. **Do not auto-archive.** sdd's job ends here; archive and merge-spec belong to the spec tool.
 - Findings from the user's smoke testing after closeout go to `punch-list`; a punch-list item that changes spec'd behavior returns to the applicable decision or implementation stage through the spec tool.
 

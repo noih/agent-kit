@@ -56,7 +56,9 @@ Project-wide cleanup and new lint enforcement require explicit user/project adop
 
 ## Findings And Handoff
 
-Raise findings only with a concrete risk and practical fix. Lead with correctness, regression, security and data-integrity issues, then architecture/maintainability/performance with demonstrated practical impact. Missing or weak tests merit findings for important or regression-prone changed behavior. Do not over-fix acceptable local patterns.
+Raise findings only with a concrete risk and practical fix. For blockers, name the requirement, existing behavior or safety guarantee at risk. A pre-existing defect can block the requested outcome. Recheck fixes and affected paths, including new regressions they introduce. Report unrelated improvements once without making them conditions of acceptance.
+
+For build or release checks, look for a counterexample where the check passes but the protected property fails. For example, a file exempted by name can load at startup after an import changes. Trace what actually loads. Missing or weak tests merit findings for important or regression-prone changed behavior.
 
 For each finding provide the location (file:line when possible), triggering condition, likely impact, practical fix/direction, and supporting code or reproduction evidence. Plausible but unproven production risks become specific questions, not confirmed defects and not silent omissions.
 

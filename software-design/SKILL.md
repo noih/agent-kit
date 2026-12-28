@@ -9,7 +9,9 @@ Identify the decision and the behavior it must support. Read the current contrac
 
 ## Choose the simplest sufficient design
 
-Consider whether an existing contract or boundary can carry the change. Compare viable options against the required behavior. Account for work that falls on callers, migration of existing data, and the cost of operating and recovering the system. Apply KISS to the whole change. Apply YAGNI to speculative features and extension points. Improve cohesion by keeping related behavior together. Reduce coupling through information hiding when a boundary can keep callers independent of details that may change.
+Before proposing a redesign, ask what requirement would remain unmet, what measured cost would persist, or what credible failure could still occur if the design stayed as it is. A rare failure that breaks a required guarantee still counts. If the current design meets the goal, explain why and skip the redesign.
+
+Prefer an existing contract or boundary that can carry the change. Weigh caller changes, data migration, operation and recovery. Keep related behavior together, hide details callers need not depend on, and leave out speculative features and extension points.
 
 Use the relevant SOLID principles to reason about the choice. Keep responsibilities with the same reason to change together. Put established variation behind a stable extension point when it reduces edits to existing behavior. Make substitutes honor the contract that callers rely on. Expose only the operations each caller needs. Keep policy independent of replaceable implementation details. A function, concrete module, or data constraint can supply the boundary.
 

@@ -71,9 +71,9 @@ Before creating follow-ups, consume the existing disposition of each finding and
 
 - Findings to fix in the current scope: keep them on the primary task and its evidence record, with a checkpoint summary when useful. Retain fixed-and-verified results there; no extra ticket unless project policy requires one.
 - Existing matching issue: add only new evidence or changed disposition, within authorization.
-- Deferred, out-of-scope, or separately owned work: create an actionable follow-up only within agreed creation authority and connect it to the originating task. Do not silently expand the implementation scope.
+- Deferred work: open a linked follow-up within existing authority for a confirmed defect or a concrete next action that needs separate ownership, scheduling or acceptance. Keep incidental observations in the original record. Skip speculative enhancements unless requested or required by project policy.
 - Rejected or wont-fix suggestions: retain the adjudication; create an issue only when project policy requires one and creation is authorized.
-- Uncertain finding: retain it as an investigation/question, not a confirmed defect.
+- Uncertain finding: describe the uncertainty. A credible risk such as possible data loss may warrant a separately owned investigation before confirmation. Follow mandatory reporting rules and distinguish the investigation from a confirmed defect.
 
 Include the observed problem, expected behavior, reproduction or code evidence, affected revision/environment, impact, and how to verify a fix. Distinguish severity, scheduling priority, and whether it blocks this delivery. Unresolved blockers prevent closeout unless an authorized, scoped waiver is recorded; creating a follow-up is not itself a waiver.
 
