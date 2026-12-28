@@ -8,6 +8,8 @@ user-invocable: false
 
 Before changing code, running tests, reviewing, or delegating work in a repository, load the project's own operating knowledge that is not already guaranteed by the current agent runtime. Repository instructions override generic habits when they are specific and current.
 
+Answer requests for an explanation or assessment without starting edits or dispatching implementation. A question can also request action ("Can you fix this?"). Follow that intent and continue work already authorized.
+
 ## Read First
 
 Look for project-specific operating docs at the workspace root and relevant package/service root:
@@ -39,7 +41,11 @@ When working in a monorepo, read the closest relevant package instructions, not 
 
 ## UI Reference Scope
 
-For UI work with an existing reference, first distinguish a new feature, behavior migration, and exact UI/UX parity. A new feature does not require demo observation or source copying. For a relevant migration, inspect the source and, when runnable, observe the demo before implementation; check permission/licensing, framework and dependency compatibility, security, and maintenance constraints before deciding on full migration, partial reuse, or necessary reimplementation. Inspect tokens, fonts, global CSS, import order, class merging, shared primitives, assets, and component dependencies only when they affect the requested UI, then pass material findings to any implementation worker. Source observation is context, not acceptance verification. If the demo cannot run, report that limitation and continue from available source when safe rather than inventing a blocking gate.
+For a new feature in an existing product, check the closest comparable screen first. Reuse its components, design tokens, spacing and interaction patterns unless the requested design calls for a change. A new feature alone does not require a parity audit.
+
+Use realistic examples that follow the product's rules. Keep mock responses consistent across affected views and transitions, including stale selections and missing records. If an agreed demo conflicts with the live contract, surface the difference before deciding which behavior to implement.
+
+For migration or exact parity, inspect available reference source and, when runnable, observe the demo before implementation. Check reuse permissions, licensing, compatibility, security and maintenance cost before choosing what to reuse. Trace affected styles, assets and dependencies and pass material findings to the implementer. Source observation alone cannot verify acceptance. If the demo cannot run, report that limitation and continue from available evidence when safe.
 
 ## Version-Sensitive Decisions
 
