@@ -56,7 +56,9 @@ Project-wide cleanup and new lint enforcement require explicit user/project adop
 
 ## Findings And Handoff
 
-Raise findings only with a concrete risk and practical fix. For blockers, name the requirement, existing behavior or safety guarantee at risk. A pre-existing defect can block the requested outcome. Recheck fixes and affected paths, including new regressions they introduce. Report unrelated improvements once without making them conditions of acceptance.
+Raise findings only with a concrete risk and practical fix. For blockers, name the requirement, existing behavior, safety guarantee or maintenance task at risk. Trace failures to their cause across affected paths. A pre-existing defect can block the requested outcome. Require a fix if a workaround leaves the failure reproducible elsewhere in scope.
+
+Require fixes for demonstrated avoidable debt the change introduces even when tests pass. Check whether one policy now has multiple authorities that must change together. Keep independent rules separate. Check distorted contracts and leftover paths against actual callers, stored data, rollout plans and support obligations. Require removal of paths the change makes obsolete. For temporary compatibility, identify the need and removal condition. Verify migration for approved breaks and block unintended regressions. Recheck fixes and affected paths for new regressions. Report unrelated improvements once without making them conditions of acceptance.
 
 For build or release checks, look for a counterexample where the check passes but the protected property fails. For example, a file exempted by name can load at startup after an import changes. Trace what actually loads. Missing or weak tests merit findings for important or regression-prone changed behavior.
 

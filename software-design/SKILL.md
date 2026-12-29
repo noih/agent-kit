@@ -9,9 +9,11 @@ Identify the decision and the behavior it must support. Read the current contrac
 
 ## Choose the simplest sufficient design
 
-Before proposing a redesign, ask what requirement would remain unmet, what measured cost would persist, or what credible failure could still occur if the design stayed as it is. A rare failure that breaks a required guarantee still counts. If the current design meets the goal, explain why and skip the redesign.
+Before proposing a redesign, ask what requirement would remain unmet, what concrete maintenance or operating cost would persist, or what credible failure could still occur if the design stayed as it is. A rare failure that breaks a required guarantee still counts. If none apply, explain why and skip the redesign.
 
-Prefer an existing contract or boundary that can carry the change. Weigh caller changes, data migration, operation and recovery. Keep related behavior together, hide details callers need not depend on, and leave out speculative features and extension points.
+Judge simplicity by how easy the resulting system is to keep correct and maintain. Prefer the smaller diff only among equally good designs. Reuse a boundary that fits. If it forces duplicate policy, misplaced state or workarounds, explain the cost and propose a boundary change. Prefer an equally sound compatible fix. Justify any necessary break. Weigh caller updates, data migration, operation and recovery. Hide details callers need not depend on and omit speculative features and extension points.
+
+Preserve guarantees for independently deployed clients and stored records. When rollout can be coordinated, migrate controlled callers, data and tests together and remove obsolete paths in the same change. For each temporary compatibility path, name the dependency that needs it and the condition for removal.
 
 Use the relevant SOLID principles to reason about the choice. Keep responsibilities with the same reason to change together. Put established variation behind a stable extension point when it reduces edits to existing behavior. Make substitutes honor the contract that callers rely on. Expose only the operations each caller needs. Keep policy independent of replaceable implementation details. A function, concrete module, or data constraint can supply the boundary.
 
