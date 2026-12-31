@@ -135,7 +135,11 @@ Then:
 
 ### Choosing a provider
 
-Choose from the current host's available models at the target tier. When one model better suits the specific job, choose it directly. Otherwise apply these defaults:
+Check which models the session's host offers before choosing a worker. An installed CLI does not expand that list or authorize a host switch.
+
+A user or project preference ranks eligible models and allows automatic fallback. A requirement to use a specific model or provider restricts the eligible set. If none meets that requirement, report the blocker and wait for a decision on that assignment alone. Do not substitute another model or take over the work yourself.
+
+Choose an eligible model at the target tier when there is a concrete reason it better suits the job. Otherwise apply these defaults:
 
 - **Strong-tier implementation:** prefer `claude-opus-5-6` over `gpt-6.2-sol` regardless of the driver's provider. If Opus is unavailable, use Sol when available.
 - **Other assignments:** prefer the driver's provider.
@@ -144,7 +148,7 @@ When switching providers or replacing a worker, report which model you chose and
 
 For a family outside the table, map tiers by the provider's lineup. If the tier is unclear, default to the driver's model and effort, using a known lighter model for mechanical work only. Keep the three rules above.
 
-**Worker usage limits.** If a model is unavailable or hits a usage limit at launch or mid-task, the driver automatically selects another available model at the same tier across allowed providers, then a stronger tier if necessary. Skip the affected model or, for a shared limit, the whole provider until availability returns. Quota exhaustion does not count as a failed repair or a capability failure. If no model fits, the driver handles work it can do itself and reports any blocked work, including required independent review.
+**Worker usage limits.** If a model is unavailable or hits a usage limit at launch or mid-task, the driver automatically selects another eligible model at the same tier across allowed providers, then a stronger tier if necessary. Exclude the affected model or, for a shared quota, the whole provider from subsequent assignments and retries. Reconsider it only after a reported reset time has passed or the host or provider confirms availability. Quota exhaustion does not count as a failed repair or a capability failure. If no model fits, the driver handles only work it is permitted and able to do itself and reports any blocked work, including required independent review.
 
 ## Spawning and cleanup
 
