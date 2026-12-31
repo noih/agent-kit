@@ -7,7 +7,7 @@
   "bin": { "agent-hooks": "dist/cli/main.js" },
   "files": ["dist"],
   "scripts": {
-    "build": "node build.mjs",
-    "test": "node build.mjs --check && node --test cli/*.test.ts hooks/*/*.test.ts"
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs --check && node --test cli/*.test.ts hooks/*/*.test.ts"
   }
 }

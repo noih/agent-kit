@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { isAbsolute } from 'node:path'
-import type { Event, Result } from './hooks/pretool-guard/types.ts'
+import type { Event, Result } from '../hooks/pretool-guard/types.ts'
 
 type Agent = 'codex' | 'claude'
 type Hook = { name: string, event: string, matcher: string, onError: 'deny' | 'allow' }

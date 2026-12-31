@@ -34,11 +34,11 @@ Review and trust new or changed registrations in Codex via `/hooks`. Uninstall k
 
 | Area | Skills |
 | --- | --- |
-| Planning and coordination | [project-context](project-context/SKILL.md), [bdd](bdd/SKILL.md), [sdd](sdd/SKILL.md), [delegate](delegate/SKILL.md), [road](road/SKILL.md), [issue-tracking](issue-tracking/SKILL.md) |
-| Design and implementation | [software-design](software-design/SKILL.md), [api-design](api-design/SKILL.md), [backend-principles](backend-principles/SKILL.md), [sql-conventions](sql-conventions/SKILL.md), [nodejs](nodejs/SKILL.md), [react](react/SKILL.md), [rust](rust/SKILL.md), [typescript](typescript/SKILL.md) |
-| UI and accessibility | [responsive-strategy](responsive-strategy/SKILL.md), [ui-parity](ui-parity/SKILL.md) |
-| Quality and review | [testing](testing/SKILL.md), [code-review](code-review/SKILL.md), [code-quality](code-quality/SKILL.md), [security](security/SKILL.md), [comments](comments/SKILL.md), [punch-list](punch-list/SKILL.md) |
-| Delivery and documentation | [commit-conventions](commit-conventions/SKILL.md), [corp-release](corp-release/SKILL.md), [delivery-docs](delivery-docs/SKILL.md), [daily-work-report](daily-work-report/SKILL.md), [video-notes](video-notes/SKILL.md) |
+| Planning and coordination | [project-context](skills/project-context/SKILL.md), [bdd](skills/bdd/SKILL.md), [sdd](skills/sdd/SKILL.md), [delegate](skills/delegate/SKILL.md), [road](skills/road/SKILL.md), [issue-tracking](skills/issue-tracking/SKILL.md) |
+| Design and implementation | [software-design](skills/software-design/SKILL.md), [api-design](skills/api-design/SKILL.md), [backend-principles](skills/backend-principles/SKILL.md), [sql-conventions](skills/sql-conventions/SKILL.md), [nodejs](skills/nodejs/SKILL.md), [react](skills/react/SKILL.md), [rust](skills/rust/SKILL.md), [typescript](skills/typescript/SKILL.md) |
+| UI and accessibility | [responsive-strategy](skills/responsive-strategy/SKILL.md), [ui-parity](skills/ui-parity/SKILL.md) |
+| Quality and review | [testing](skills/testing/SKILL.md), [code-review](skills/code-review/SKILL.md), [code-quality](skills/code-quality/SKILL.md), [security](skills/security/SKILL.md), [comments](skills/comments/SKILL.md), [punch-list](skills/punch-list/SKILL.md) |
+| Delivery and documentation | [commit-conventions](skills/commit-conventions/SKILL.md), [corp-release](skills/corp-release/SKILL.md), [delivery-docs](skills/delivery-docs/SKILL.md), [daily-work-report](skills/daily-work-report/SKILL.md), [video-notes](skills/video-notes/SKILL.md) |
 
 ## Hook catalog
 

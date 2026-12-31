@@ -4,11 +4,11 @@ import { dirname } from 'node:path'
 
 const checking = process.argv.includes('--check')
 const outputs = new Map()
-function compile(file) {
+function compile(file, output = file) {
   const source = readFileSync(file + '.ts', 'utf8')
-  outputs.set(file + '.js', stripTypeScriptTypes(source).replace(/[ \t]+$/gm, '').replace(/(from '[^']+)\.ts'/g, "$1.js'"))
+  outputs.set(output + '.js', stripTypeScriptTypes(source).replace(/[ \t]+$/gm, '').replace(/(from '[^']+)\.ts'/g, "$1.js'"))
 }
-outputs.set('launch.mjs', readFileSync('launch.mjs', 'utf8'))
+outputs.set('launch.mjs', readFileSync('cli/launch.mjs', 'utf8'))
 const registry = []
 for (const name of readdirSync('hooks').sort()) {
   if (!/^[a-z][a-z0-9-]*$/.test(name)) throw Error('Invalid hook name: ' + name)
@@ -36,7 +36,8 @@ for (const name of readdirSync('hooks').sort()) {
 if (!registry.length) throw Error('No hooks found')
 outputs.set('registry.json', JSON.stringify(registry, null, 2) + '\n')
 outputs.set('package.json', '{"type":"module"}\n')
-for (const file of ['cli/install', 'cli/snapshots', 'cli/main', 'runner']) compile(file)
+for (const file of ['cli/install', 'cli/snapshots', 'cli/main']) compile(file)
+compile('cli/runner', 'runner')
 if (existsSync('dist')) {
   for (const file of readdirSync('dist', { recursive: true, withFileTypes: true })) {
     if (file.isDirectory()) continue
