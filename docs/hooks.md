@@ -1,8 +1,6 @@
-# Safety hooks
+# Hooks
 
-The [pre-tool guard](../hooks/pretool-guard/HOOK.md) checks shell commands and sensitive file paths before tools run. It works independently of Skills.
-
-**Upgrading from Git safety?** All Git pushes and cleans now trigger a denial, including dry runs. Claude Code asks before a hard reset in the primary checkout. Codex blocks requests that require confirmation. Review the new matcher in Codex via `/hooks` and restart existing sessions.
+Hooks run in response to agent events. Browse the [hook catalog](../README.md#hook-catalog) to see what each hook does.
 
 Requires Node.js 22.18+ on macOS or Linux. Node must be available in the agent's shell.
 
@@ -36,6 +34,8 @@ npx github:noih/agent-kit hooks doctor
 `doctor` checks files and registrations. It cannot confirm that an agent trusts or runs the hook.
 
 ## Update
+
+**Upgrading from Git safety to [pretool-guard](../hooks/pretool-guard/HOOK.md)?** All Git pushes and cleans now trigger a denial, including dry runs. Claude Code asks before a hard reset in the primary checkout. Codex blocks requests that require confirmation. Review the new matcher in Codex via `/hooks` and restart existing sessions.
 
 Both agents share one runtime. Updates and rollbacks change the managed registration when its tool matcher changes. Preview the update, then apply it.
 

@@ -1,6 +1,6 @@
 # agent-kit
 
-Reusable skills and safety hooks for coding agents.
+Reusable skills and hooks for coding agents.
 
 ## Quick start
 
@@ -16,7 +16,7 @@ Skills and hooks work independently. These commands apply across projects.
 
 [Project installs and agent selection](docs/skills.md)
 
-### Safety hooks
+### Hooks
 
 Requires Node.js 22.18+ on macOS or Linux.
 
@@ -26,7 +26,7 @@ Requires Node.js 22.18+ on macOS or Linux.
 | Update both agents | `npx github:noih/agent-kit hooks update` |
 | Remove from both agents | `npx github:noih/agent-kit hooks uninstall --agent all` |
 
-Claude Code can ask for confirmation. Codex blocks those requests. Review and trust new or changed registrations in Codex via `/hooks`. Uninstall keeps settings backups and unrelated hooks.
+Review and trust new or changed registrations in Codex via `/hooks`. Uninstall keeps settings backups and unrelated hooks.
 
 [Single-agent installs, previews and rollback](docs/hooks.md)
 
@@ -42,9 +42,9 @@ Claude Code can ask for confirmation. Codex blocks those requests. Review and tr
 
 ## Hook catalog
 
-| Hook | Event | Checks |
+| Hook | Event | Description |
 | --- | --- | --- |
-| [pretool-guard](hooks/pretool-guard/HOOK.md) | `PreToolUse` | Sensitive file access, file removal, Git operations, package publishing and deployments |
+| [pretool-guard](hooks/pretool-guard/HOOK.md) | `PreToolUse` | Checks sensitive file access, deletions, Git operations, publishing and deployments. |
 
 ## License
 
