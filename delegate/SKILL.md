@@ -135,7 +135,12 @@ Then:
 
 ### Choosing a provider
 
-Choose per assignment from models the current host offers. At the target tier, prefer the driver's provider when the fit is equal. Choose another provider directly when its strengths better suit the job. When switching providers or replacing a worker, report which model you chose and why. Pass model and effort explicitly and record requested and effective values.
+Choose from the current host's available models at the target tier. When one model better suits the specific job, choose it directly. Otherwise apply these defaults:
+
+- **Strong-tier implementation:** prefer `claude-opus-5-6` over `gpt-6.2-sol` regardless of the driver's provider. If Opus is unavailable, use Sol when available.
+- **Other assignments:** prefer the driver's provider.
+
+When switching providers or replacing a worker, report which model you chose and why. Pass model and effort explicitly and record requested and effective values.
 
 For a family outside the table, map tiers by the provider's lineup. If the tier is unclear, default to the driver's model and effort, using a known lighter model for mechanical work only. Keep the three rules above.
 
