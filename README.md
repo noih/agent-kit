@@ -1,14 +1,18 @@
 # agent-kit
 
-Reusable skills for coding agents, from planning a feature to reviewing and shipping it.
+Reusable skills and Git safety hooks for coding agents.
 
-## Install
+## Install skills
 
 ```bash
 npx skills@latest add noih/agent-kit
 ```
 
 Choose the skills and agents you want when prompted.
+
+## Hooks
+
+[Install Git safety](docs/hooks.md) to check shell commands before they run in Claude Code and Codex.
 
 ## Skills
 

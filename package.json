@@ -1,0 +1,13 @@
+{
+  "name": "shared-agent-hooks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "bin": { "agent-hooks": "dist/cli/main.js" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs --check && node --test cli/*.test.ts hooks/*/*.test.ts"
+  }
+}

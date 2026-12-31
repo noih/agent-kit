@@ -1,0 +1,6 @@
+[
+  {
+    "name": "git-safety",
+    "onError": "deny"
+  }
+]
