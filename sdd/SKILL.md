@@ -92,7 +92,7 @@ All companions are optional; the skill degrades gracefully.
 
 | Companion | Purpose | Source | If missing / unavailable / incompatible |
 |-------|---------|--------|------------|
-| bdd | Agreeing business examples before the spec, and scenario wording | `noih/dev-skills` | Use the inline fallback under Ownership and check scenario outcomes against assertions/execution; do not auto-install the skill |
+| bdd | Agreeing business examples before the spec, and scenario wording | Same repository as this skill | Use the inline fallback under Ownership and check scenario outcomes against assertions/execution; do not auto-install the skill |
 | grill-me | Adversarial questioning in the grill stage | `mattpocock/skills/grill-me` — user must install + vet manually; sdd never auto-installs, fetches, or executes remote code | User mode: resolve compatible setup, permitted manual invocation, or skip using existing authority. Agent autonomous: skip only the companion pass, perform scenario readiness, record `Status: skipped-no-grill-me` plus the concrete reason in `.sdd/logs/<slug>.md`, continue |
 | superpowers:requesting-code-review | Preferred path for the review stage | Part of superpowers plugin | Use an available harness review capability or the `code-review` skill; see Review stage |
 

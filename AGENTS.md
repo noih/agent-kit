@@ -1,4 +1,4 @@
-# dev-skills repository rules
+# Repository rules
 
 This repository is public, and other people install its skills.
 
