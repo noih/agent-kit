@@ -1,37 +1,68 @@
 # Git safety hooks
 
-Requires Node.js 22.18+ on macOS or Linux. Keep Node available to your agent's shell. Skills and hooks install independently.
+[Git safety](../hooks/git-safety/HOOK.md) checks shell commands for force pushes, branch deletion, hard resets and destructive cleans. It works independently of Skills.
 
-Use the repository owner and name from the Skills install command. Pin a reviewed commit for reproducible installs.
+Requires Node.js 22.18+ on macOS or Linux. Node must be available in the agent's shell.
+
+## Install
+
+Choose agents interactively.
 
 ```sh
-npx 'github:<owner>/<repo>#<commit>' hooks install --agent all --dry-run
-npx 'github:<owner>/<repo>#<commit>' hooks install --agent all
-npx 'github:<owner>/<repo>#<commit>' hooks list
-npx 'github:<owner>/<repo>#<commit>' hooks doctor
-npx 'github:<owner>/<repo>#<commit>' hooks update --dry-run
-npx 'github:<owner>/<repo>#<commit>' hooks update
-npx 'github:<owner>/<repo>#<commit>' hooks rollback
-npx 'github:<owner>/<repo>#<commit>' hooks uninstall --agent all
+npx github:noih/agent-kit hooks install
 ```
 
-Choose `claude`, `codex` or `all`. Omit `--agent` for interactive selection on install or uninstall. From a checkout, replace the npx invocation with `node dist/cli/main.js`.
+Or run **one** of these commands.
 
-The installer copies one runtime into the user's shared hooks directory. It adds a Bash `PreToolUse` entry to each selected agent's user settings, preserving other hooks and keeping a backup beside each changed settings file. Backups may contain sensitive settings. Use the same `CLAUDE_CONFIG_DIR` and `CODEX_HOME` for later operations. Use regular config directories and files. Unrelated symlinks outside the managed files are ignored.
+| Install for | Command |
+| --- | --- |
+| Codex only | `npx github:noih/agent-kit hooks install --agent codex` |
+| Claude Code only | `npx github:noih/agent-kit hooks install --agent claude` |
+| Both | `npx github:noih/agent-kit hooks install --agent all` |
 
-## Updates and recovery
+Append `--dry-run` to preview changes. Existing hooks stay enabled, so overlapping rules can still block commands. The installer backs up changed settings files beside the originals. These backups may contain sensitive settings.
 
-Run `update` from the revision you want. It compares the packaged runtime with the installed snapshot using SHA-256. It never fetches a newer revision itself. Both agents switch together, without rewriting their registrations. Repeating `install` adds or repairs registrations and keeps the active snapshot.
+In Codex, open `/hooks` and review and trust the new hook. Restart existing sessions.
 
-The shared `.hook-lock.json` records file hashes, installation time and the source commit when available. After staging the new files, the installer replaces the lock in one rename. `rollback` swaps the current and previous snapshots. The first install has no rollback target. Hashes detect changes against the local record and do not authenticate a package.
+## Check the installation
 
-If interrupted, repeat the same command for install, update or uninstall. Check `list` before retrying rollback. A hard stop may leave unused staging or backup files. Preserve manual edits before restoring any modified runtime files. For the earlier preview with `.installation.json`, uninstall using that checkout first.
+```sh
+npx github:noih/agent-kit hooks list
+npx github:noih/agent-kit hooks doctor
+```
 
-Review the registration in each agent and trust the new hook in Codex via `/hooks`. Restart existing sessions. The doctor checks files and registrations only. Run the isolated tests below to exercise the registered commands.
+`doctor` checks files and registrations. It cannot confirm that an agent trusts or runs the hook.
 
-See [Git safety](../hooks/git-safety/HOOK.md) for the checks and limitations. A missing runtime or a disabled hook can leave commands unchecked. Keep sandbox and permission controls enabled.
+## Update or roll back
+
+Both agents share one runtime. Preview the update, then apply it.
+
+```sh
+npx github:noih/agent-kit hooks update --dry-run
+npx github:noih/agent-kit hooks update
+```
+
+To swap the current and previous snapshots after an update, run this once.
+
+```sh
+npx github:noih/agent-kit hooks rollback
+```
+
+## Uninstall
+
+Choose which agents to disconnect. The shared runtime stays installed until the last agent is removed.
+
+```sh
+npx github:noih/agent-kit hooks uninstall
+```
+
+## Recovery
+
+Use the same `CLAUDE_CONFIG_DIR` and `CODEX_HOME` as during installation. If interrupted, repeat the install, update or uninstall command. Check `list` before retrying a rollback. For the earlier preview with `.installation.json`, uninstall using that checkout first.
 
 ## Development
+
+From a checkout, use `node dist/cli/main.js hooks install --dry-run` to preview local changes.
 
 Add a directory under `hooks/` with a matching name, a `HOOK.md` following the Git safety example and an `index.ts` default function accepting `{ command }`. Return a reason to block or `undefined` to pass. The supported frontmatter is limited to the example's single-line fields. Omitted `on_error` defaults to `deny`. Use `allow` to continue after a check throws.
 
