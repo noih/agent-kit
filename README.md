@@ -6,21 +6,29 @@ Reusable skills and Git safety hooks for coding agents.
 
 Install either component or both. Each command lets you choose your agents.
 
-**Skills**
+### Skills
+
+Choose the skills you want for one project or all your projects.
 
 ```sh
 npx skills@latest add noih/agent-kit
 ```
 
-**Git safety hooks** for Claude Code and Codex require Node.js 22.18+ on macOS or Linux.
+[Choose agents, list, update or remove skills](docs/skills.md)
+
+### Git safety hooks
+
+Check Git commands in Claude Code and Codex. Requires Node.js 22.18+ on macOS or Linux.
 
 ```sh
 npx github:noih/agent-kit hooks install
 ```
 
-In Codex, open `/hooks` to review and trust the hook. [Preview, update or uninstall hooks](docs/hooks.md).
+In Codex, open `/hooks` to review and trust the hook.
 
-## Skills
+[Choose agents, list, update or remove hooks](docs/hooks.md)
+
+## Skill catalog
 
 | Area | Skills |
 | --- | --- |

@@ -6,7 +6,7 @@ Requires Node.js 22.18+ on macOS or Linux. Node must be available in the agent's
 
 ## Install
 
-Choose agents interactively.
+Choose agents interactively. Hooks apply across projects for the selected agents.
 
 ```sh
 npx github:noih/agent-kit hooks install
@@ -33,7 +33,7 @@ npx github:noih/agent-kit hooks doctor
 
 `doctor` checks files and registrations. It cannot confirm that an agent trusts or runs the hook.
 
-## Update or roll back
+## Update
 
 Both agents share one runtime. Preview the update, then apply it.
 
@@ -42,7 +42,9 @@ npx github:noih/agent-kit hooks update --dry-run
 npx github:noih/agent-kit hooks update
 ```
 
-To swap the current and previous snapshots after an update, run this once.
+### Roll back
+
+Run this once to swap the current and previous snapshots.
 
 ```sh
 npx github:noih/agent-kit hooks rollback
