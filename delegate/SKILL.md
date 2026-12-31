@@ -73,7 +73,7 @@ Accept against the original requirement, not the report: read the diff, read the
 
 ## Rules
 
-- **Use the session's host for every agent**, including discussions and second opinions. Honor the user's host choice. Otherwise identify the host from this session's own metadata and where it receives messages. An installed tool, a daemon's environment, a shared directory or another terminal cannot identify the parent. Use native subagents when there is no evidence of an external host. If evidence conflicts or a required parent ID is unclear, ask before spawning. If a host command fails, report it and hold only dependent work without switching hosts.
+- **Use the session's host for every agent**, including discussions and second opinions. Honor the user's host choice. Otherwise identify the host from this session's own metadata and where it receives messages. An installed tool, a daemon's environment, a shared directory or another terminal cannot identify the parent. Use native subagents when there is no evidence of an external host. If evidence conflicts or a required parent ID is unclear, ask before spawning. For a worker model or quota error, follow [Choosing a provider](#choosing-a-provider). If the host itself fails, report it and hold only dependent work without switching hosts.
 - **Wait for every expected reply.** If the host or applicable instructions require an explicit wait, start it in the next tool call after dispatching a task or batch, even when notifications work. Do the same when wakeup is unverified and a wait is available. For follow-ups that need an explicit wait, use send-and-wait when available. Prefer background waits so independent work can continue.
 - **When no explicit wait is required**, rely on a completion notification only if it reliably wakes this session for the worker in question. Verify this from the host's guarantee for the current configuration or a previous wakeup in this session that matched a worker ID under the same settings. A parent link or notification flag alone is insufficient.
 - **Before ending any turn, check every pending reply**, even after answering a new user message. Each pending worker needs a running background wait that wakes this session or a verified notification where allowed. Without either, keep waiting in the current turn. Never poll with short waits, sleeps or log reads.
@@ -111,7 +111,7 @@ Repeated failed repairs follow the loop guard in `testing` when available; a new
 
 The driver runs on the model and reasoning level the user chose for the session. Explicit user or project configuration overrides everything below.
 
-A **tier** is a model's position in its provider's lineup. "Stronger" and "lighter" in this skill always mean tier; reasoning effort does not change it. Within a tier, use the newest version the host lists.
+A **tier** is a model's position in its provider's lineup. "Stronger" and "lighter" in this skill always mean tier; reasoning effort does not change it. Within a model line, use the newest available version the host lists.
 
 The table gives the tiers for two families and the work that belongs on each, lightest first. It holds the defaults as of December 2026: a routing preference that follows the providers' own positioning, not a benchmark.
 
@@ -125,25 +125,30 @@ The table gives the tiers for two families and the work that belongs on each, li
 Three rules hold whatever the table says:
 
 - **A high-risk review is not lighter than the driver.** A review of security, concurrency, money or data-integrity changes uses the driver's tier or a stronger one, at `high`.
-- **A hard problem never goes to a lighter tier.** It goes to a stronger model of the same family. When the driver already runs the strongest, it is a fresh-context second opinion on the driver's model at `high`.
+- **A hard problem never goes to a lighter tier.** Use a stronger tier than the driver's. At the top tier, get a fresh-context second opinion at that tier at `high`.
 - **Tier before effort.** Choose the tier by the judgment the job needs, then take the effort from the table. Do not go above `high`: when `high` on a tier is not enough, go up one tier at `medium`. More effort buys a model time, not the judgment of the tier above.
 
 Then:
 
 - **A capability failure moves the job up.** A false pass, or a stall on the same step twice, moves that kind of job up one tier for the rest of the task; record the change. A failure caused by a missing input does not count.
 - An assignment that mixes execution with exploration uses the Strong tier for the whole assignment; do not split it to save model cost. A reviewer does not replace exploratory QA.
-- **Outside the table** (the driver's family is not listed, or a listed model is unavailable or out of quota): a delegated agent uses the driver's model and reasoning level, mechanical execution and capture use a lighter model of the same family, and the three rules above still hold. Use the models the host lists and say which was used. If none fits, the driver does optional work itself; a required independent review stays pending and is reported.
-- Keep one provider family per task unless the user asks for a mix. Never switch family silently.
-- Pass the model and reasoning level explicitly and record requested and effective values; a requested name does not prove the active configuration.
+
+### Choosing a provider
+
+Choose per assignment from models the current host offers. At the target tier, prefer the driver's provider when the fit is equal. Choose another provider directly when its strengths better suit the job. When switching providers or replacing a worker, report which model you chose and why. Pass model and effort explicitly and record requested and effective values.
+
+For a family outside the table, map tiers by the provider's lineup. If the tier is unclear, default to the driver's model and effort, using a known lighter model for mechanical work only. Keep the three rules above.
+
+**Worker usage limits.** If a model is unavailable or hits a usage limit at launch or mid-task, the driver automatically selects another available model at the same tier across allowed providers, then a stronger tier if necessary. Skip the affected model or, for a shared limit, the whole provider until availability returns. Quota exhaustion does not count as a failed repair or a capability failure. If no model fits, the driver handles work it can do itself and reports any blocked work, including required independent review. A limit on the driver itself requires manual recovery.
 
 ## Spawning and cleanup
 
-- For follow-ups on the same deliverable, use the host and ID that already own the worker. Launch an assignment only once.
+- For follow-ups on the same deliverable, use the host and ID that already own the worker. Never run duplicate assignments.
 - Start native agents with the chosen model and effort and without the driver's conversation. Where the tool cannot set the model or effort, record the effective value. If it cannot start fresh, report that instead of spawning.
 - For an external host, consult its current launch and messaging instructions. Select the provider, model, effort, authorized permissions and assigned checkout explicitly, using a matching template if available. Where the host supports parent links, set the driver as parent using its verified session ID.
 - Keep the returned worker ID for messages, waits and cleanup. If delivery is uncertain, check readiness and recent output before sending the brief again.
 - For explicit waits, use a group wait only when it covers exactly the dispatched batch. Otherwise start a separate wait per worker, one per tool call. If a timeout or incoming message ends a wait, handle the input and restart the wait for unresolved replies. If a wait was missed, start it immediately and report the gap. Attribute a missed reply to a notification failure only with evidence that a notification was due and failed.
 - On completion, read the result and check that it answers the latest request. After acceptance and resource cleanup, stop and remove only worker sessions created for this task.
 - Look at an agent's state on a reported blocker, a missed deadline or a failed delivery. Silence or age alone is not a stall: inspect recent output, steer first, and replace the agent only when recovery requires it.
-- After a provider failure, inspect thread state, saved work and resource ownership before retrying. Do not replay an operation whose outcome is unknown.
+- After a provider failure, inspect thread state, saved work and resource ownership. Before reassigning unfinished work, confirm the old worker can no longer write and account for its resources. Brief the replacement from the last verified state, preserving evidence and repair history. Do not replay an operation whose outcome is unknown.
 - Resources a delegated agent starts follow the lifecycle rules in `testing` and `project-context` when available: an owned handle, a cleanup method, a verified exit. Before removing an agent, confirm its writes have stopped and its resources are closed or accepted by the driver. Removing a thread does not clean up its processes or files.
