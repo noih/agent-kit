@@ -144,7 +144,7 @@ When switching providers or replacing a worker, report which model you chose and
 
 For a family outside the table, map tiers by the provider's lineup. If the tier is unclear, default to the driver's model and effort, using a known lighter model for mechanical work only. Keep the three rules above.
 
-**Worker usage limits.** If a model is unavailable or hits a usage limit at launch or mid-task, the driver automatically selects another available model at the same tier across allowed providers, then a stronger tier if necessary. Skip the affected model or, for a shared limit, the whole provider until availability returns. Quota exhaustion does not count as a failed repair or a capability failure. If no model fits, the driver handles work it can do itself and reports any blocked work, including required independent review. A limit on the driver itself requires manual recovery.
+**Worker usage limits.** If a model is unavailable or hits a usage limit at launch or mid-task, the driver automatically selects another available model at the same tier across allowed providers, then a stronger tier if necessary. Skip the affected model or, for a shared limit, the whole provider until availability returns. Quota exhaustion does not count as a failed repair or a capability failure. If no model fits, the driver handles work it can do itself and reports any blocked work, including required independent review.
 
 ## Spawning and cleanup
 
