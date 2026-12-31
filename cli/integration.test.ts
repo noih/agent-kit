@@ -27,17 +27,25 @@ function fixture(t: TestContext) {
     assert.equal(result.status, status, result.stdout + result.stderr)
     return result.stdout
   }
-  function invoke(file: string, command: string, status: number) {
+  function tool(file: string, tool_name: string, tool_input: Record<string, unknown>, decision: string) {
     const group = read(file).hooks.PreToolUse.at(-1)
-    assert.equal(group.matcher, 'Bash')
-    const input = JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: {command} })
+    assert.match(tool_name, new RegExp(group.matcher))
+    const input = JSON.stringify({ hook_event_name: 'PreToolUse', tool_name, tool_input, cwd: home })
     const result = spawnSync('sh', ['-c', group.hooks[0].command], { input, env, cwd: home, encoding: 'utf8' })
-    assert.equal(result.status, status, result.stderr)
-    if (status === 2) assert.match(result.stderr, /git-safety/)
+    assert.equal(result.status, 0, result.stderr)
+    const output = JSON.parse(result.stdout || '{}').hookSpecificOutput
+    assert.equal(output?.permissionDecision ?? 'pass', decision, result.stdout)
+    if (output) {
+      assert.equal(output.hookEventName, 'PreToolUse')
+      assert.match(output.permissionDecisionReason, /pretool-guard/)
+    }
+  }
+  function invoke(file: string, command: string, decision: string) {
+    tool(file, 'Bash', { command }, decision)
   }
   const lock = () => read(join(root, '.hook-lock.json'))
   const runtime = (path: string) => join(root, 'snapshots', lock().current.hash, path)
-  return { dist, lock, runtime, env, cli, read, invoke, root, original, claude, codex }
+  return { dist, lock, runtime, env, cli, read, invoke, tool, root, original, claude, codex }
 }
 
 test('both registrations share a runner, preserve existing hooks and uninstall separately', t => {
@@ -47,16 +55,16 @@ test('both registrations share a runner, preserve existing hooks and uninstall s
   assert.ok(!existsSync(root) && !existsSync(codex))
   cli('install --agent all')
   assert.match(cli('install --agent all'), /0 changes/)
-  assert.match(cli('list'), /git-safety/)
+  assert.match(cli('list'), /pretool-guard/)
   cli('doctor')
   assert.equal(read(claude).hooks.PreToolUse.length, 2)
   for (const file of [claude, codex]) {
-    invoke(file, 'git status', 0)
-    invoke(file, 'git reset --hard', 2)
+    invoke(file, 'git status', 'pass')
+    invoke(file, 'git reset --hard', file === claude ? 'ask' : 'deny')
   }
   cli('uninstall --agent claude')
   assert.deepEqual(read(claude), original)
-  invoke(codex, 'git clean -fd', 2)
+  invoke(codex, 'git clean -fd', 'deny')
   cli('uninstall --agent codex')
   assert.ok(!existsSync(codex))
   assert.equal(readdirSync(root, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).length, 0)
@@ -89,10 +97,10 @@ test('rejects a symlink, changed config home and modified runtime', t => {
 test('hook import failures use the declared error policy', t => {
   const { cli, invoke, runtime, codex } = fixture(t)
   cli('install --agent codex')
-  rmSync(runtime('hooks/git-safety/index.js'))
-  invoke(codex, 'git status', 2)
-  writeFileSync(runtime('registry.json'), JSON.stringify([{ name: 'git-safety', onError: 'allow' }]))
-  invoke(codex, 'git status', 0)
+  rmSync(runtime('hooks/pretool-guard/index.js'))
+  invoke(codex, 'git status', 'deny')
+  writeFileSync(runtime('registry.json'), JSON.stringify([{ name: 'pretool-guard', event: 'PreToolUse', matcher: 'Bash', onError: 'allow' }]))
+  invoke(codex, 'git status', 'pass')
   cli('doctor', 1)
 })
 
@@ -130,11 +138,11 @@ test('update and rollback switch both agents without rewriting registrations', t
   cli('rollback --dry-run')
   assert.deepEqual(lock(), updated)
   assert.deepEqual(configs(), registered)
-  for (const file of [claude, codex]) invoke(file, 'git reset --hard', 0)
+  for (const file of [claude, codex]) invoke(file, 'git reset --hard', 'pass')
   cli('rollback')
   assert.deepEqual(lock().current, before.current)
   assert.deepEqual(configs(), registered)
-  for (const file of [claude, codex]) invoke(file, 'git reset --hard', 2)
+  for (const file of [claude, codex]) invoke(file, 'git reset --hard', file === claude ? 'ask' : 'deny')
   cli('doctor')
 })
 
@@ -238,4 +246,41 @@ test('can finish the last uninstall after cleanup stopped before lock removal', 
   rmSync(runtime(''), { recursive: true })
   cli('uninstall --agent codex')
   assert.ok(!existsSync(join(root, '.hook-lock.json')))
+})
+
+test('Claude file events and Codex patch aliases share the same policy', t => {
+  const { cli, claude, codex, tool, invoke } = fixture(t)
+  cli('install --agent all')
+  tool(claude, 'Read', { file_path: '.env' }, 'deny')
+  tool(claude, 'Edit', { file_path: '.env.example' }, 'pass')
+  tool(claude, 'Glob', { pattern: '**/.ssh/*' }, 'deny')
+  tool(claude, 'Grep', { glob: '**/*.pem' }, 'deny')
+  tool(codex, 'apply_patch', { command: '*** Begin Patch\n*** Update File: .env\n*** End Patch' }, 'deny')
+  tool(codex, 'apply_patch', { command: '*** Begin Patch\n*** Add File: note\n+ok\n*** End Patch' }, 'pass')
+  invoke(claude, 'git stash clear', 'ask')
+  invoke(codex, 'git stash clear', 'deny')
+  for (const file of [claude, codex]) {
+    invoke(file, 'git push', 'deny')
+    invoke(file, 'git stash drop && git clean -n', 'deny')
+    invoke(file, 'rm ./output.log', 'pass')
+  }
+})
+
+test('upgrade and rollback replace only the managed Bash matcher', t => {
+  const { cli, dist, claude, codex, read, original } = fixture(t)
+  const registry = join(dist, 'registry.json')
+  const latest = readFileSync(registry)
+  writeFileSync(registry, JSON.stringify([{ name: 'pretool-guard', onError: 'deny' }]))
+  cli('install --agent all')
+  const old = [read(claude), read(codex)]
+  assert.equal(old[0].hooks.PreToolUse.at(-1).matcher, 'Bash')
+  writeFileSync(registry, latest)
+  cli('update')
+  assert.deepEqual(read(claude).hooks.PreToolUse[0], original.hooks.PreToolUse[0])
+  assert.match(read(claude).hooks.PreToolUse.at(-1).matcher, /Read/)
+  assert.match(read(codex).hooks.PreToolUse.at(-1).matcher, /apply_patch/)
+  cli('doctor')
+  cli('rollback')
+  assert.deepEqual([read(claude), read(codex)], old)
+  cli('doctor')
 })

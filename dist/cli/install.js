@@ -56,6 +56,27 @@ export function manage(action        , agents         , dryRun         , source 
   }
 }
 
+
+
+function registry(dir        )         {
+  return JSON.parse(readFileSync(join(dir, 'registry.json'), 'utf8'))
+}
+
+function matcher(hooks        , agent       ) {
+  if (hooks.every(hook => !hook.event && !hook.matcher)) return 'Bash'
+  const patterns = hooks.map(hook => {
+    if (hook.event !== 'PreToolUse' || !hook.matcher) throw Error('Invalid hook registration')
+    return hook.matcher
+  })
+  if (agent === 'claude') return patterns.join('|')
+  const tools = ['Bash', 'apply_patch'].filter(tool => patterns.some(pattern => {
+    const regex = new RegExp(pattern)
+    return regex.test(tool) || (tool === 'apply_patch' && (regex.test('Edit') || regex.test('Write')))
+  }))
+  if (!tools.length) throw Error('No compatible Codex tools')
+  return '^(' + tools.join('|') + ')$'
+}
+
 function run(action        , agents         , dryRun         , source        , home        , root        ) {
   const manifest = join(root, '.hook-lock.json')
   const launcher = join(root, 'launch.mjs')
@@ -97,7 +118,7 @@ function run(action        , agents         , dryRun         , source        , h
     return verify(root, snapshot)
   }
   const dir = prior ? check(current) : null
-  if (previous) check(previous)
+  const priorDir = previous ? check(previous) : null
   if (action === 'rollback') {
     if (!previous) throw Error('No previous snapshot')
     const restored = previous
@@ -115,9 +136,10 @@ function run(action        , agents         , dryRun         , source        , h
     console.log('Current', current.hash, current.commit ?? '', current.installedAt)
     if (previous) console.log('Previous', previous.hash, previous.commit ?? '', previous.installedAt)
   }
-  const hooks = dir && !editing
-    ? JSON.parse(readFileSync(join(dir, 'registry.json'), 'utf8')).map((hook                  ) => hook.name).join(', ')
-    : ''
+  const before = dir ? registry(dir) : registry(source)
+  const after = action === 'rollback' && priorDir ? registry(priorDir)
+    : action === 'update' ? registry(source) : before
+  const hooks = before.map(hook => hook.name).join(', ')
   let healthy = true
   const registrations = new Map                       ()
   const originalsByPath = new Map                       ()
@@ -146,13 +168,19 @@ function run(action        , agents         , dryRun         , source        , h
     const runner = launcher.replaceAll("'", "'\\''")
     const command = `node '${runner}' ${agent}`
     const entry = { type: 'command', command }
-    const group = { matcher: 'Bash', hooks: [entry] }
+    const group = { matcher: matcher(after, agent), hooks: [entry] }
+    const existing = { matcher: matcher(before, agent), hooks: [entry] }
     const matches = groups.filter(item => {
       object(item)
       if (!Array.isArray(item.hooks)) throw new Error(`Invalid hooks in ${path}`)
       return item.hooks.some((hook     ) => hook?.command === command)
     })
     const registered = matches.length === 1 && isDeepStrictEqual(matches[0], group)
+    if (switching && !registered && matches.length === 1 && isDeepStrictEqual(matches[0], existing)) {
+      config.hooks.PreToolUse = groups.map(item => item === matches[0] ? group : item)
+      registrations.set(path, Buffer.from(JSON.stringify(config, null, 2) + '\n'))
+      continue
+    }
     if (!editing) {
       const ok = registered && active.has(agent)
       console.log(`${hooks} (${agent}): ${ok ? 'installed' : 'missing or inconsistent registration'}`)
@@ -239,6 +267,6 @@ function run(action        , agents         , dryRun         , source        , h
     }
   }
   if (!active.size) replace(manifest, null)
-  if (installing && targets.has('codex')) console.log('Review and trust the hook in Codex /hooks.')
+  if ((installing || (switching && registrations.size)) && targets.has('codex')) console.log('Review and trust the hook in Codex /hooks.')
   return true
 }

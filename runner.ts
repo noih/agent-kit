@@ -1,44 +1,64 @@
 import { readFileSync } from 'node:fs'
+import { isAbsolute } from 'node:path'
+import type { Event, Result } from './hooks/pretool-guard/types.ts'
 
-type Input = { hook_event_name?: string, tool_name?: string, tool_input?: { command?: string } }
+type Agent = 'codex' | 'claude'
+type Hook = { name: string, event: string, matcher: string, onError: 'deny' | 'allow' }
 
-function shell(input: Input) {
-  if (input.hook_event_name !== 'PreToolUse' || input.tool_name !== 'Bash' ||
-      typeof input.tool_input?.command !== 'string') throw Error('Invalid PreToolUse Bash payload')
-  return { command: input.tool_input.command }
+function matches(hook: Hook, event: Event, agent: Agent) {
+  if (hook.event !== event.hook_event_name) return false
+  const pattern = new RegExp(hook.matcher)
+  const aliases = agent === 'codex' && event.tool_name === 'apply_patch' ? ['Edit', 'Write'] : []
+  return [event.tool_name, ...aliases].some(name => pattern.test(name))
 }
 
-const adapters = { claude: shell, codex: shell }
-
-async function run() {
-  const agent = process.argv[2]
-  if (agent !== 'claude' && agent !== 'codex') throw Error('Unknown agent')
-  const context = adapters[agent](JSON.parse(readFileSync(0, 'utf8')))
-  const hooks = JSON.parse(readFileSync(new URL('./registry.json', import.meta.url), 'utf8'))
-  if (!Array.isArray(hooks) || !hooks.length) throw Error('Missing hook registry')
-  for (const { name, onError } of hooks) {
-    if (!/^[a-z][a-z0-9-]*$/.test(name)) throw Error('Invalid hook name')
+async function decide(agent: Agent, event: Event): Promise<Result> {
+  if (event.hook_event_name !== 'PreToolUse' || !isAbsolute(event.cwd) ||
+      typeof event.tool_name !== 'string' || !event.tool_input ||
+      typeof event.tool_input !== 'object' || Array.isArray(event.tool_input)) throw Error()
+  const hooks: Hook[] = JSON.parse(readFileSync(new URL('./registry.json', import.meta.url), 'utf8'))
+  if (!Array.isArray(hooks) || !hooks.length) throw Error()
+  let result: Result
+  let matched = false
+  for (const hook of hooks) {
+    const { name } = hook
+    if (!/^[a-z][a-z0-9-]*$/.test(name) || !hook.matcher || !hook.event) throw Error()
+    if (!matches(hook, event, agent)) continue
+    matched = true
     try {
       const { default: check } = await import('./hooks/' + name + '/index.js')
-      const reason = await check(context)
-      if (reason !== undefined) {
-        if (typeof reason !== 'string' || !reason) throw Error('Invalid decision')
-        return name + ': ' + reason
-      }
+      const next: Result = await check(event)
+      if (next === undefined) continue
+      if (!['allow', 'deny', 'ask'].includes(next.decision) || typeof next.reason !== 'string' || !next.reason) throw Error()
+      const reason = name + ': ' + next.reason
+      if (next.decision === 'deny') return { decision: 'deny', reason }
+      if (!result || next.decision === 'ask') result = { decision: next.decision, reason }
     } catch {
-      if (onError !== 'allow') return name + ': check failed'
+      if (hook.onError !== 'allow') return { decision: 'deny', reason: name + ': check failed' }
       console.error(name + ': check failed, continuing as configured')
     }
   }
+  if (!matched) throw Error()
+  return result
+}
+
+function respond(agent: Agent, result: Result) {
+  if (!result) return
+  const unsupported = agent === 'codex' && result.decision === 'ask'
+  const permissionDecision = unsupported ? 'deny' : result.decision
+  const permissionDecisionReason = unsupported
+    ? result.reason + ' This operation requires confirmation. Codex cannot prompt from PreToolUse.'
+    : result.reason
+  console.log(JSON.stringify({ hookSpecificOutput: {
+    hookEventName: 'PreToolUse', permissionDecision, permissionDecisionReason
+  } }))
 }
 
 try {
-  const denial = await run()
-  if (denial) {
-    console.error(denial)
-    process.exitCode = 2
-  }
+  const agent = process.argv[2]
+  if (agent !== 'claude' && agent !== 'codex') throw Error()
+  respond(agent, await decide(agent, JSON.parse(readFileSync(0, 'utf8'))))
 } catch {
-  console.error('Unable to verify shell command. Check the hook installation.')
+  console.error('Unable to verify tool input. Check the hook installation.')
   process.exitCode = 2
 }

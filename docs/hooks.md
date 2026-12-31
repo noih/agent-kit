@@ -1,6 +1,8 @@
-# Git safety hooks
+# Safety hooks
 
-[Git safety](../hooks/git-safety/HOOK.md) checks shell commands for force pushes, branch deletion, hard resets and destructive cleans. It works independently of Skills.
+The [pre-tool guard](../hooks/pretool-guard/HOOK.md) checks shell commands and sensitive file paths before tools run. It works independently of Skills.
+
+**Upgrading from Git safety?** All Git pushes and cleans now trigger a denial, including dry runs. Claude Code asks before a hard reset in the primary checkout. Codex blocks requests that require confirmation. Review the new matcher in Codex via `/hooks` and restart existing sessions.
 
 Requires Node.js 22.18+ on macOS or Linux. Node must be available in the agent's shell.
 
@@ -35,7 +37,7 @@ npx github:noih/agent-kit hooks doctor
 
 ## Update
 
-Both agents share one runtime. Preview the update, then apply it.
+Both agents share one runtime. Updates and rollbacks change the managed registration when its tool matcher changes. Preview the update, then apply it.
 
 ```sh
 npx github:noih/agent-kit hooks update --dry-run
@@ -72,6 +74,8 @@ Use the same `CLAUDE_CONFIG_DIR` and `CODEX_HOME` as during installation. If int
 
 From a checkout, use `node dist/cli/main.js hooks install --dry-run` to preview local changes.
 
-Add a directory under `hooks/` with a matching name, a `HOOK.md` following the Git safety example and an `index.ts` default function accepting `{ command }`. Return a reason to block or `undefined` to pass. The supported frontmatter is limited to the example's single-line fields. Omitted `on_error` defaults to `deny`. Use `allow` to continue after a check throws.
+Each hook directory contains a `HOOK.md` and an `index.ts` default function. Use the [guard](../hooks/pretool-guard/HOOK.md) as a template. The supported lifecycle event is `PreToolUse`. The matcher is a tool-name regex. Codex maps `Bash` to shell calls and `Edit` or `Write` to `apply_patch`.
+
+The function receives the native event with `tool_name`, `tool_input` and `cwd`. Return `undefined` to preserve normal permission checks. An explicit decision contains `decision` and `reason`. Deny takes priority over ask, then allow. An exception blocks by default. Setting `on_error: allow` skips the failed check.
 
 Run `npm run build` and `npm test`. Commit the generated JavaScript so installs need no build step.

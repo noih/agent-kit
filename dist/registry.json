@@ -1,6 +1,8 @@
 [
   {
-    "name": "git-safety",
+    "name": "pretool-guard",
+    "event": "PreToolUse",
+    "matcher": "^(Bash|Read|View|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob)$",
     "onError": "deny"
   }
 ]

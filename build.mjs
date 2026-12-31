@@ -18,16 +18,20 @@ for (const name of readdirSync('hooks').sort()) {
   if (!header) throw Error('Missing frontmatter: ' + name)
   const fields = new Map()
   for (const line of header.split('\n')) {
-    const match = /^(name|description|event|tools|on_error):\s*(.+)$/.exec(line)
+    const match = /^(name|description|event|matcher|on_error):\s*(.+)$/.exec(line)
     if (!match || fields.has(match[1])) throw Error('Invalid field: ' + line)
     fields.set(match[1], match[2].trim())
   }
   const onError = fields.get('on_error') ?? 'deny'
   if (fields.get('name') !== name || !fields.get('description') ||
-      fields.get('event') !== 'PreToolUse' || fields.get('tools') !== '[shell]' ||
+      fields.get('event') !== 'PreToolUse' || !fields.get('matcher') ||
       !['deny', 'allow'].includes(onError)) throw Error('Invalid hook metadata: ' + name)
-  compile(dir + '/index')
-  registry.push({name, onError})
+  const matcher = fields.get('matcher')
+  new RegExp(matcher)
+  for (const file of readdirSync(dir).sort()) {
+    if (file.endsWith('.ts') && !file.endsWith('.test.ts')) compile(dir + '/' + file.slice(0, -3))
+  }
+  registry.push({name, event: fields.get('event'), matcher, onError})
 }
 if (!registry.length) throw Error('No hooks found')
 outputs.set('registry.json', JSON.stringify(registry, null, 2) + '\n')
