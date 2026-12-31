@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { randomUUID } from 'node:crypto'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { existsSync, mkdirSync, readFileSync, realpathSync, readlinkSync, symlinkSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, realpathSync, readlinkSync, symlinkSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { guard, packaged, publish, sha, stat, verify, type Snapshot } from './snapshots.ts'
 
 type Agent = 'claude' | 'codex'
@@ -42,7 +42,7 @@ export function manage(action: Action, agents: Agent[], dryRun: boolean, source:
         process.kill(Number(owner.slice(4)), 0)
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === 'ESRCH' && readlinkSync(busy) === owner)
-          rmSync(busy)
+          unlinkSync(busy)
       }
     }
   }
@@ -52,7 +52,7 @@ export function manage(action: Action, agents: Agent[], dryRun: boolean, source:
   try {
     return run(action, agents, dryRun, source, home, root)
   } finally {
-    if (readlinkSync(busy) === owner) rmSync(busy)
+    if (readlinkSync(busy) === owner) unlinkSync(busy)
   }
 }
 

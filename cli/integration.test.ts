@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test, { type TestContext } from 'node:test'
@@ -54,6 +54,7 @@ test('both registrations share a runner, preserve existing hooks and uninstall s
   assert.deepEqual(read(claude), original)
   assert.ok(!existsSync(root) && !existsSync(codex))
   cli('install --agent all')
+  assert.equal(lstatSync(join(root, '../.hook-installer'), { throwIfNoEntry: false }), undefined)
   assert.match(cli('install --agent all'), /0 changes/)
   assert.match(cli('list'), /pretool-guard/)
   cli('doctor')
@@ -230,7 +231,7 @@ test('rejects concurrent installers and linked configuration directories', t => 
   const busy = join(root, '../.hook-installer')
   symlinkSync('pid-' + process.pid, busy)
   cli('install --agent all', 1)
-  rmSync(busy)
+  unlinkSync(busy)
   const alias = join(env.HOME, 'alias')
   symlinkSync(env.CODEX_HOME, alias)
   env.CODEX_HOME = alias
