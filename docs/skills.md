@@ -22,7 +22,13 @@ Or run **one** of these commands to select agents up front.
 | Claude Code | `npx skills@latest add noih/agent-kit --agent claude-code` |
 | Both | `npx skills@latest add noih/agent-kit --agent codex claude-code` |
 
-Add `--project` for the current project or `--global` for all projects. For example, install just the testing skill for both agents globally.
+For a global installation, choose skills and agents with this command.
+
+```sh
+npx skills@latest add noih/agent-kit --global
+```
+
+Use `--project` instead for the current project. To install just the testing skill for both agents globally, run the following command.
 
 ```sh
 npx skills@latest add noih/agent-kit --skill testing --agent codex claude-code --global
@@ -48,9 +54,11 @@ Use `--source` to update only skills installed from this repository.
 
 ## Uninstall
 
-Select the skills to remove from the chosen scope.
+Remove all skills tracked under this repository in the selected scope. If you installed in both scopes, run both commands from the project directory.
 
 | Scope | Command |
 | --- | --- |
-| Project | `npx skills@latest remove` |
-| Global | `npx skills@latest remove --global` |
+| Project | `npx skills@latest remove noih/agent-kit` |
+| Global | `npx skills@latest remove noih/agent-kit --global` |
+
+To select individual skills instead, omit `noih/agent-kit`. Avoid `remove --all` if you want to keep skills from other sources.

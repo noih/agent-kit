@@ -52,7 +52,13 @@ npx github:noih/agent-kit hooks rollback
 
 ## Uninstall
 
-Choose which agents to disconnect. The shared runtime stays installed until the last agent is removed.
+Remove both registrations and the shared runtime, including the current and previous snapshots. Existing settings backups and unrelated hooks remain.
+
+```sh
+npx github:noih/agent-kit hooks uninstall --agent all
+```
+
+To disconnect just one agent, choose it interactively. The shared runtime stays installed until the last agent is removed.
 
 ```sh
 npx github:noih/agent-kit hooks uninstall
